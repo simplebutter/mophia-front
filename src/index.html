@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NanoBanana Image Processor</title>
+    <style>
+        /* TDS 기반 CSS 변수 */
+        :root {
+            --tds-color-blue-500: #3182F6;
+            --tds-color-blue-600: #1B64DA;
+            --tds-color-blue-50: #F0F6FF;
+            --tds-color-gray-900: #191F28;
+            --tds-color-gray-800: #333D4B;
+            --tds-color-gray-700: #4E5968;
+            --tds-color-gray-600: #6B7684;
+            --tds-color-gray-500: #8B95A1;
+            --tds-color-gray-400: #B0B8C1;
+            --tds-color-gray-300: #D1D6DB;
+            --tds-color-gray-200: #E5E8EB;
+            --tds-color-gray-100: #F2F4F6;
+            --tds-color-gray-50: #F9FAFB;
+            --tds-color-white: #FFFFFF;
+            --tds-color-green-500: #07C160;
+            --tds-color-green-600: #059649;
+            --tds-color-red-500: #F04452;
+            --tds-color-red-50: #FFF2F3;
+            
+            --tds-radius-8: 8px;
+            --tds-radius-12: 12px;
+            --tds-radius-16: 16px;
+            --tds-radius-20: 20px;
+            
+            --tds-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.12);
+            --tds-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --tds-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+            background-color: var(--tds-color-gray-50);
+            color: var(--tds-color-gray-900);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 375px;
+            margin: 0 auto;
+            padding: 0 20px;
+            min-height: 100vh;
+            background-color: var(--tds-color-white);
+        }
+        
+        .header {
+            padding: 24px 0 32px;
+            text-align: center;
+            border-bottom: 1px solid var(--tds-color-gray-100);
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--tds-color-gray-900);
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+        
+        .header .emoji {
+            font-size: 28px;
+            margin-right: 8px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: var(--tds-color-gray-600);
+            font-weight: 400;
+        }
+        
+        .section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--tds-color-gray-900);
+            margin-bottom: 16px;
+            letter-spacing: -0.01em;
+        }
+        
+        .upload-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .btn {
+            flex: 1;
+            height: 56px;
+            border: none;
+            border-radius: var(--tds-radius-12);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: var(--tds-color-blue-500);
+            color: var(--tds-color-white);
+            box-shadow: var(--tds-shadow-1);
+        }
+        
+        .btn-primary:hover {
+            background: var(--tds-color-blue-600);
+            box-shadow: var(--tds-shadow-2);
+        }
+        
+        .btn-secondary {
+            background: var(--tds-color-gray-100);
+            color: var(--tds-color-gray-800);
+            border: 1px solid var(--tds-color-gray-200);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--tds-color-gray-200);
+        }
+        
+        .btn-full {
+            width: 100%;
+            height: 56px;
+            margin-top: 20px;
+        }
+        
+        .btn-success {
+            background: var(--tds-color-green-500);
+            color: var(--tds-color-white);
+            box-shadow: var(--tds-shadow-1);
+        }
+        
+        .btn-success:hover {
+            background: var(--tds-color-green-600);
+            box-shadow: var(--tds-shadow-2);
+        }
+        
+        .card {
+            background: var(--tds-color-white);
+            border-radius: var(--tds-radius-16);
+            padding: 24px;
+            box-shadow: var(--tds-shadow-1);
+            border: 1px solid var(--tds-color-gray-100);
+        }
+        
+        .preview-section {
+            display: none;
+        }
+        
+        .preview-section.show {
+            display: block;
+        }
+        
+        .image-preview {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--tds-radius-12);
+            margin-bottom: 20px;
+            display: block;
+            box-shadow: var(--tds-shadow-1);
+        }
+        
+        .processing-section {
+            text-align: center;
+            padding: 48px 24px;
+            display: none;
+        }
+        
+        .processing-section.show {
+            display: block;
+        }
+        
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--tds-color-gray-200);
+            border-top: 3px solid var(--tds-color-blue-500);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .processing-text {
+            font-size: 16px;
+            color: var(--tds-color-gray-700);
+            font-weight: 500;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--tds-color-gray-900);
+            color: var(--tds-color-white);
+            padding: 16px 24px;
+            border-radius: var(--tds-radius-12);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--tds-shadow-3);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            max-width: calc(100vw - 48px);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .toast.success {
+            background: var(--tds-color-green-500);
+        }
+        
+        .toast.error {
+            background: var(--tds-color-red-500);
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+        
+        .icon {
+            font-size: 20px;
+        }
+        
+        /* 반응형 */
+        @media (max-width: 375px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .header {
+                padding: 20px 0 24px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">🍌</span>NanoBanana</h1>
+            <p>이미지를 선택하고 AI로 처리해보세요</p>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">이미지 선택</div>
+            <div class="upload-buttons">
+                <button class="btn btn-primary" id="cameraBtn">
+                    <span class="icon">📷</span>
+                    카메라
+                </button>
+                <button class="btn btn-secondary" id="galleryBtn">
+                    <span class="icon">🖼️</span>
+                    갤러리
+                </button>
+            </div>
+            
+            <input type="file" id="fileInput" class="hidden-input" accept="image/*" capture="environment">
+            <input type="file" id="galleryInput" class="hidden-input" accept="image/*">
+        </div>
+        
+        <div class="section preview-section" id="previewSection">
+            <div class="card">
+                <div class="section-title">선택된 이미지</div>
+                <img id="previewImage" class="image-preview" alt="미리보기">
+                <button class="btn btn-primary btn-full" id="processBtn">
+                    <span class="icon">✨</span>
+                    이미지 처리하기
+                </button>
+            </div>
+        </div>
+        
+        <div class="section processing-section" id="processingSection">
+            <div class="card">
+                <div class="spinner"></div>
+                <div class="processing-text">이미지를 처리하고 있습니다...</div>
+            </div>
+        </div>
+        
+        <div class="section result-section" id="resultSection">
+            <div class="card">
+                <div class="section-title">처리된 이미지</div>
+                <img id="resultImage" class="image-preview" alt="처리 결과">
+                <button class="btn btn-success btn-full" id="saveBtn">
+                    <span class="icon">💾</span>
+                    휴대폰에 저장하기
+                </button>
+            </div>
+        </div>
+        
+        <div class="toast" id="toast"></div>
+    </div>
+</body>
+</html>
